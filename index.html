@@ -97,9 +97,16 @@
     
     .btn-primario { background: #1e3c72; }
     .btn-primario:hover { background: #2a5298; }
-    .btn-gris { background: #95a5a6; }
-    .btn-gris:hover { background: #7f8c8d; }
     
+    /* Botón para ir a la lista */
+    .btn-lista {
+      background: #fff;
+      color: #1e3c72;
+      border: 2px solid #1e3c72;
+      margin-bottom: 15px;
+    }
+    .btn-lista:hover { background: #f0f4f8; }
+
     .nota { margin-top: 18px; font-size: 12px; color: #999; text-align: center; line-height: 1.5; }
     
     #btnInstalar {
@@ -176,7 +183,11 @@
     <div id="registro" class="seccion">
       <button class="back" onclick="irA('menuPrincipal')">← Volver al menú</button>
       <h1>📝 Registrar Proveedor</h1>
-      <p class="subtitulo">Ingresa los datos para hacer la solicitud</p>
+      
+      <!-- BOTÓN NUEVO -->
+      <button type="button" class="btn-lista" onclick="irA('listaProveedores')">
+        🔍 Ya te registraste antes? Busca tu proveedor aquí
+      </button>
 
       <div id="alerta" class="alerta"></div>
 
@@ -193,12 +204,13 @@
           <div id="sugerenciasNom" class="sugerencias"></div>
         </div>
 
-        <!-- NUEVO CAMPO: TIPO DE SOLICITUD -->
+        <!-- OPCIONES DE SOLICITUD -->
         <div class="campo">
           <label for="tipoSolicitud">¿Qué necesitas?</label>
           <select id="tipoSolicitud" required>
             <option value="CATÁLOGOS">📖 Sacar Catálogos</option>
             <option value="EXISTENCIAS">📦 Sacar Existencias</option>
+            <option value="DEVOLUCIONES">🔄 Hacer Devoluciones</option>
           </select>
         </div>
 
@@ -350,6 +362,7 @@
       seleccionadoNum = p.numero;
       seleccionadoNom = p.nombre;
 
+      // Regresamos a la pantalla de registro
       irA('registro');
 
       alerta.className = "alerta ok";
@@ -362,7 +375,7 @@
       const btn = document.getElementById("btnEnviar");
       const numero = inputNum.value.trim();
       const nombre = inputNom.value.trim();
-      const tipo = inputTipo.value; // "CATÁLOGOS" o "EXISTENCIAS"
+      const tipo = inputTipo.value; // "CATÁLOGOS", "EXISTENCIAS" o "DEVOLUCIONES"
 
       if (!numero || !nombre) {
         alerta.className = "alerta error";
@@ -392,13 +405,16 @@
           console.log("Proveedor ya existente en Firebase");
         }
 
-        // MENSAJE DINÁMICO (Catálogos o Existencias)
-        const emoji = tipo === "CATÁLOGOS" ? "📖" : "📦";
+        // MENSAJE DINÁMICO
+        let emoji = "📖";
+        if (tipo === "EXISTENCIAS") emoji = "📦";
+        if (tipo === "DEVOLUCIONES") emoji = "🔄";
+
         const mensaje =
           `*Solicitud de Proveedor*%0A%0A` +
           `📌 *Número de proveedor:* ${encodeURIComponent(numero)}%0A` +
           `🏢 *Nombre:* ${encodeURIComponent(nombre)}%0A%0A` +
-          `${emoji} *SOLICITUD:* SACAR ${tipo}`;
+          `${emoji} *SOLICITUD:* ${tipo}`;
 
         window.open(`https://wa.me/${MI_WHATSAPP}?text=${mensaje}`, "_blank");
 
@@ -407,7 +423,7 @@
         
         inputNum.value = "";
         inputNom.value = "";
-        inputTipo.value = "CATÁLOGOS"; // Resetear al valor por defecto
+        inputTipo.value = "CATÁLOGOS";
         seleccionadoNum = null;
         seleccionadoNom = null;
 
