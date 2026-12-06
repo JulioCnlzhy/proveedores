@@ -196,12 +196,12 @@
       </button>
     </div>
 
-    <!-- REGISTRO (PANTALLA PRINCIPAL) -->
+    <!-- REGISTRO -->
     <div id="registro" class="seccion">
       <button class="back" onclick="irA('menuPrincipal')">← Volver al menú</button>
       <h1>📝 Registrar Proveedor</h1>
       
-      <!-- BOTÓN PARA ABRIR EL MODAL -->
+      <!-- BOTÓN QUE ABRE EL MODAL -->
       <button type="button" class="btn-lista" onclick="abrirModalLista()">
         🔍 Ya te registraste antes? Busca tu proveedor aquí
       </button>
@@ -242,7 +242,7 @@
 
   </div>
 
-  <!-- MODAL FLOTANTE (Para buscar proveedor) -->
+  <!-- MODAL FLOTANTE -->
   <div class="modal-overlay" id="modalLista">
     <div class="modal-contenido">
       <h2>📁 Proveedores Guardados</h2>
@@ -250,13 +250,12 @@
         <input type="text" id="buscarProveedor" placeholder="🔍 Buscar..." oninput="renderListaProveedores()">
       </div>
       <div class="modal-lista" id="contenedorLista">
-        <!-- Aquí se cargan los proveedores -->
+        <!-- Aquí se cargan -->
       </div>
       <button type="button" class="btn-cerrar" onclick="cerrarModalLista()">Cerrar</button>
     </div>
   </div>
 
-  <!-- 1. FIREBASE SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getFirestore, collection, getDocs, addDoc, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
@@ -279,12 +278,10 @@
     };
   </script>
 
-  <!-- 2. LÓGICA DE LA APP -->
   <script>
     const MI_WHATSAPP = "529987313575"; 
     let proveedores = []; 
 
-    // Elementos del DOM
     const inputNum = document.getElementById("numProveedor");
     const inputNom = document.getElementById("nombreProveedor");
     const inputTipo = document.getElementById("tipoSolicitud");
@@ -292,14 +289,12 @@
     const sugNom = document.getElementById("sugerenciasNom");
     const alerta = document.getElementById("alerta");
 
-    // NAVEGACIÓN
     function irA(id) {
       document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa"));
       document.getElementById(id).classList.add("activa");
       window.scrollTo(0, 0);
     }
 
-    // CONTROL DEL MODAL
     function abrirModalLista() {
       document.getElementById("modalLista").classList.add("activo");
       document.getElementById("buscarProveedor").value = "";
@@ -310,7 +305,6 @@
       document.getElementById("modalLista").classList.remove("activo");
     }
 
-    // ESCUCHAR FIREBASE
     function suscribirDatos() {
       const { db, collection, onSnapshot } = window.firebaseDB;
       onSnapshot(collection(db, "proveedores"), (snapshot) => {
@@ -326,7 +320,6 @@
       });
     }
 
-    // AUTOCOMPLETADO EN LOS INPUTS
     function mostrarSugerencias(input, contenedor, campo) {
       const valor = input.value.toLowerCase().trim();
       if (valor.length < 1) {
@@ -358,29 +351,20 @@
       }
     });
 
-    // SELECCIONAR DESDE LA LISTA O AUTOCOMPLETADO
     function seleccionarProveedor(id) {
       const p = proveedores.find(x => x.id === id);
       if (!p) return;
-
-      // Llenar los campos
       inputNum.value = p.numero;
       inputNom.value = p.nombre;
-      
-      // Cerrar sugerencias y modal
       sugNum.classList.remove("activo");
       sugNom.classList.remove("activo");
       cerrarModalLista();
-
-      // Avisar al usuario
       alerta.className = "alerta ok";
       alerta.textContent = "✅ Proveedor seleccionado. Elige qué necesitas y presiona Enviar.";
     }
 
-    // ENVIAR FORMULARIO
     document.getElementById("formProveedor").addEventListener("submit", async (e) => {
-      e.preventDefault(); // Evita recargar la página
-      
+      e.preventDefault();
       const btn = document.getElementById("btnEnviar");
       const numero = inputNum.value.trim();
       const nombre = inputNom.value.trim();
@@ -398,8 +382,6 @@
 
       try {
         const { db, collection, addDoc, query, where, getDocs } = window.firebaseDB;
-        
-        // Verificar si es nuevo para guardarlo
         const q = query(collection(db, "proveedores"), where("numero", "==", numero));
         const querySnapshot = await getDocs(q);
 
@@ -411,7 +393,6 @@
           });
         }
 
-        // Mensaje de WhatsApp
         let emoji = "📖";
         if (tipo === "EXISTENCIAS") emoji = "📦";
         if (tipo === "DEVOLUCIONES") emoji = "🔄";
@@ -427,7 +408,6 @@
         alerta.className = "alerta ok";
         alerta.textContent = `✅ Enviado a WhatsApp (${tipo}).`;
         
-        // Limpiar
         inputNum.value = "";
         inputNom.value = "";
         inputTipo.value = "CATÁLOGOS";
@@ -447,7 +427,6 @@
       }
     });
 
-    // RENDERIZAR LISTA EN EL MODAL
     function renderListaProveedores() {
       const contenedor = document.getElementById("contenedorLista");
       const busqueda = document.getElementById("buscarProveedor").value.toLowerCase().trim();
@@ -475,7 +454,6 @@
       `).join("");
     }
 
-    // PWA (BOTÓN INSTALAR)
     let deferredPrompt = null;
     const btnInstalar = document.getElementById("btnInstalar");
 
@@ -503,9 +481,18 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js")
-          .then(() => console.log("✅ SW registrado"))
-          .catch((err) => console.log("❌ Error SW:", err));
+        navigator.serviceWorker.register("sw.js").then((reg) => {
+          // 🔥 FORZAR ACTUALIZACIÓN AUTOMÁTICA
+          reg.onupdatefound = () => {
+            const installingWorker = reg.installing;
+            installingWorker.onstatechange = () => {
+              if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                console.log('Nueva versión disponible. Recargando...');
+                window.location.reload(); // Recarga la página automáticamente
+              }
+            };
+          };
+        }).catch((err) => console.log("❌ Error SW:", err));
       });
     }
 
