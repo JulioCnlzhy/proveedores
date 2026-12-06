@@ -23,7 +23,7 @@
       border-radius: 16px;
       box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
       width: 100%;
-      max-width: 420px;
+      max-width: 480px;
       margin-top: 20px;
       position: relative;
     }
@@ -177,6 +177,44 @@
     .btn-cerrar:hover { background: #7f8c8d; }
 
     .vacio { text-align: center; color: #999; padding: 20px; font-size: 14px; }
+
+    /* SECCIÓN DE PRODUCTOS (DEVOLUCIONES) */
+    #seccionProductos {
+      display: none; /* Oculto por defecto */
+      background: #f9fbfd;
+      border: 1px solid #dce4ec;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 18px;
+    }
+    #seccionProductos h3 { color: #1e3c72; font-size: 16px; margin-bottom: 10px; text-align: center; }
+    .producto-item {
+      background: #fff;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .producto-item .campo { margin-bottom: 10px; }
+    .producto-item .campo:last-child { margin-bottom: 0; }
+    .btn-eliminar-prod {
+      background: #e74c3c;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+    }
+    .btn-agregar-prod {
+      background: #3498db;
+      margin-top: 10px;
+    }
+    .btn-agregar-prod:hover { background: #2980b9; }
   </style>
 </head>
 <body>
@@ -201,7 +239,6 @@
       <button class="back" onclick="irA('menuPrincipal')">← Volver al menú</button>
       <h1>📝 Registrar Proveedor</h1>
       
-      <!-- BOTÓN QUE ABRE EL MODAL -->
       <button type="button" class="btn-lista" onclick="abrirModalLista()">
         🔍 Ya te registraste antes? Busca tu proveedor aquí
       </button>
@@ -223,11 +260,22 @@
 
         <div class="campo">
           <label for="tipoSolicitud">¿Qué necesitas?</label>
-          <select id="tipoSolicitud" required>
+          <select id="tipoSolicitud" required onchange="toggleProductos()">
             <option value="CATÁLOGOS">📖 Sacar Catálogos</option>
             <option value="EXISTENCIAS">📦 Sacar Existencias</option>
             <option value="DEVOLUCIONES">🔄 Hacer Devoluciones</option>
           </select>
+        </div>
+
+        <!-- SECCIÓN DINÁMICA PARA DEVOLUCIONES -->
+        <div id="seccionProductos">
+          <h3>📋 Detalles de la Devolución</h3>
+          <div id="listaProductos">
+            <!-- Aquí se inyectan los productos -->
+          </div>
+          <button type="button" class="btn-agregar-prod" onclick="agregarProducto()">
+            ➕ Agregar otro producto
+          </button>
         </div>
 
         <button type="submit" id="btnEnviar">
@@ -281,6 +329,7 @@
   <script>
     const MI_WHATSAPP = "529987313575"; 
     let proveedores = []; 
+    let contadorProductos = 0;
 
     const inputNum = document.getElementById("numProveedor");
     const inputNom = document.getElementById("nombreProveedor");
@@ -288,6 +337,8 @@
     const sugNum = document.getElementById("sugerenciasNum");
     const sugNom = document.getElementById("sugerenciasNom");
     const alerta = document.getElementById("alerta");
+    const seccionProductos = document.getElementById("seccionProductos");
+    const listaProductos = document.getElementById("listaProductos");
 
     function irA(id) {
       document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa"));
@@ -295,6 +346,58 @@
       window.scrollTo(0, 0);
     }
 
+    // CONTROL DE PRODUCTOS (DEVOLUCIONES)
+    function toggleProductos() {
+      if (inputTipo.value === "DEVOLUCIONES") {
+        seccionProductos.style.display = "block";
+        if (listaProductos.children.length === 0) {
+          agregarProducto(); // Agrega el primer campo automáticamente
+        }
+      } else {
+        seccionProductos.style.display = "none";
+      }
+    }
+
+    function agregarProducto() {
+      contadorProductos++;
+      const div = document.createElement("div");
+      div.className = "producto-item";
+      div.id = `producto-${contadorProductos}`;
+      
+      div.innerHTML = `
+        <button type="button" class="btn-eliminar-prod" onclick="eliminarProducto(${contadorProductos})">X</button>
+        <div class="campo">
+          <label>Nombre del producto</label>
+          <input type="text" class="prod-nombre" placeholder="Ej: Coca Cola 600ml" required>
+        </div>
+        <div class="campo">
+          <label>Código SKU</label>
+          <input type="text" class="prod-sku" placeholder="Ej: 123456" required>
+        </div>
+        <div class="campo">
+          <label>Fecha de caducidad</label>
+          <input type="date" class="prod-fecha" required>
+        </div>
+        <div class="campo">
+          <label>Cantidad</label>
+          <input type="number" class="prod-cantidad" placeholder="Ej: 10" min="1" required>
+        </div>
+      `;
+      listaProductos.appendChild(div);
+    }
+
+    function eliminarProducto(id) {
+      const div = document.getElementById(`producto-${id}`);
+      if (div) {
+        div.remove();
+      }
+      // Si ya no hay productos, ocultamos la sección o forzamos a agregar uno nuevo
+      if (listaProductos.children.length === 0) {
+        agregarProducto();
+      }
+    }
+
+    // MODAL LISTA
     function abrirModalLista() {
       document.getElementById("modalLista").classList.add("activo");
       document.getElementById("buscarProveedor").value = "";
@@ -315,8 +418,6 @@
         if (document.getElementById("modalLista").classList.contains("activo")) {
           renderListaProveedores();
         }
-      }, (error) => {
-        console.error("Error al leer Firestore:", error);
       });
     }
 
@@ -363,6 +464,7 @@
       alerta.textContent = "✅ Proveedor seleccionado. Elige qué necesitas y presiona Enviar.";
     }
 
+    // ENVIAR FORMULARIO
     document.getElementById("formProveedor").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("btnEnviar");
@@ -376,12 +478,49 @@
         return;
       }
 
+      // VALIDACIÓN DE PRODUCTOS SI ES DEVOLUCIÓN
+      let detallesProductos = [];
+      if (tipo === "DEVOLUCIONES") {
+        const items = document.querySelectorAll(".producto-item");
+        if (items.length === 0) {
+          alerta.className = "alerta error";
+          alerta.textContent = "❌ Agrega al menos un producto para la devolución.";
+          return;
+        }
+        
+        let valid = true;
+        items.forEach((item, index) => {
+          const prodNombre = item.querySelector(".prod-nombre").value.trim();
+          const prodSku = item.querySelector(".prod-sku").value.trim();
+          const prodFecha = item.querySelector(".prod-fecha").value;
+          const prodCant = item.querySelector(".prod-cantidad").value;
+
+          if (!prodNombre || !prodSku || !prodFecha || !prodCant) {
+            valid = false;
+          }
+          detallesProductos.push({
+            nombre: prodNombre,
+            sku: prodSku,
+            fecha: prodFecha,
+            cantidad: prodCant
+          });
+        });
+
+        if (!valid) {
+          alerta.className = "alerta error";
+          alerta.textContent = "❌ Completa todos los datos de los productos.";
+          return;
+        }
+      }
+
       btn.disabled = true;
       btn.textContent = "Procesando... ⏳";
       alerta.className = "alerta";
 
       try {
         const { db, collection, addDoc, query, where, getDocs } = window.firebaseDB;
+        
+        // Guardar proveedor
         const q = query(collection(db, "proveedores"), where("numero", "==", numero));
         const querySnapshot = await getDocs(q);
 
@@ -393,24 +532,41 @@
           });
         }
 
+        // ARMAR MENSAJE DE WHATSAPP
         let emoji = "📖";
         if (tipo === "EXISTENCIAS") emoji = "📦";
         if (tipo === "DEVOLUCIONES") emoji = "🔄";
 
-        const mensaje =
+        let mensaje = 
           `*Solicitud de Proveedor*%0A%0A` +
           `📌 *Número de proveedor:* ${encodeURIComponent(numero)}%0A` +
           `🏢 *Nombre:* ${encodeURIComponent(nombre)}%0A%0A` +
-          `${emoji} *SOLICITUD:* ${tipo}`;
+          `${emoji} *SOLICITUD:* ${tipo}%0A%0A`;
+
+        // Si es devolución, agregamos los productos al mensaje
+        if (tipo === "DEVOLUCIONES") {
+          mensaje += `*DETALLES DE LA DEVOLUCIÓN:*%0A`;
+          detallesProductos.forEach((prod, i) => {
+            mensaje += `-------------------%0A`;
+            mensaje += `*Producto ${i+1}:* ${encodeURIComponent(prod.nombre)}%0A`;
+            mensaje += `*SKU:* ${encodeURIComponent(prod.sku)}%0A`;
+            mensaje += `*Caducidad:* ${encodeURIComponent(prod.fecha)}%0A`;
+            mensaje += `*Cantidad:* ${encodeURIComponent(prod.cantidad)}%0A`;
+          });
+        }
 
         window.open(`https://wa.me/${MI_WHATSAPP}?text=${mensaje}`, "_blank");
 
         alerta.className = "alerta ok";
         alerta.textContent = `✅ Enviado a WhatsApp (${tipo}).`;
         
+        // Limpiar formulario
         inputNum.value = "";
         inputNom.value = "";
         inputTipo.value = "CATÁLOGOS";
+        seccionProductos.style.display = "none";
+        listaProductos.innerHTML = "";
+        contadorProductos = 0;
 
       } catch (error) {
         console.error(error);
@@ -482,13 +638,11 @@
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js").then((reg) => {
-          // 🔥 FORZAR ACTUALIZACIÓN AUTOMÁTICA
           reg.onupdatefound = () => {
             const installingWorker = reg.installing;
             installingWorker.onstatechange = () => {
               if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                console.log('Nueva versión disponible. Recargando...');
-                window.location.reload(); // Recarga la página automáticamente
+                window.location.reload(); 
               }
             };
           };
