@@ -198,42 +198,38 @@
       background: #fff;
       border: 1px solid #e0e6ed;
       border-radius: 10px;
-      padding: 18px 14px 14px 14px; /* Espacio extra arriba para el botón */
+      padding: 18px 14px 14px 14px;
       margin-bottom: 12px;
       position: relative;
       box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
 
-    .producto-item .campo { 
-      margin-bottom: 12px; 
-    }
-    .producto-item .campo:last-child { 
-      margin-bottom: 0; 
-    }
+    .producto-item .campo { margin-bottom: 12px; }
+    .producto-item .campo:last-child { margin-bottom: 0; }
     
-    .producto-item label {
-      font-size: 13px;
-      margin-bottom: 4px;
-    }
-    .producto-item input {
-      padding: 10px 12px;
-      font-size: 14px;
-    }
+    .producto-item label { font-size: 13px; margin-bottom: 4px; }
+    .producto-item input { padding: 10px 12px; font-size: 14px; }
 
-    /* Botón de la "X" para eliminar */
+    /* Botón de la "X" para eliminar (Ajustado) */
     .btn-eliminar-prod {
       position: absolute;
-      top: 8px;
-      right: 8px;
+      top: 10px;
+      right: 10px;
       background: #ffe8e8;
       color: #e74c3c;
       border: none;
       border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 12px;
-      font-weight: 700;
+      width: 30px !important;
+      height: 30px !important;
+      padding: 0 !important;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       transition: background 0.2s;
+      margin-top: 0 !important;
     }
     .btn-eliminar-prod:hover {
       background: #e74c3c;
@@ -258,9 +254,7 @@
       gap: 8px;
       transition: background 0.2s;
     }
-    .btn-agregar-prod:hover { 
-      background: #2980b9; 
-    }
+    .btn-agregar-prod:hover { background: #2980b9; }
     
     .back {
       background: none;
