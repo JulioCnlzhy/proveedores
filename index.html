@@ -180,41 +180,102 @@
 
     /* SECCIÓN DE PRODUCTOS (DEVOLUCIONES) */
     #seccionProductos {
-      display: none; /* Oculto por defecto */
+      display: none; 
       background: #f9fbfd;
       border: 1px solid #dce4ec;
       border-radius: 10px;
       padding: 15px;
       margin-bottom: 18px;
     }
-    #seccionProductos h3 { color: #1e3c72; font-size: 16px; margin-bottom: 10px; text-align: center; }
+    #seccionProductos h3 { 
+      color: #1e3c72; 
+      font-size: 16px; 
+      margin-bottom: 15px; 
+      text-align: center; 
+    }
+
     .producto-item {
       background: #fff;
-      border: 1px solid #eee;
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 10px;
+      border: 1px solid #e0e6ed;
+      border-radius: 10px;
+      padding: 18px 14px 14px 14px; /* Espacio extra arriba para el botón */
+      margin-bottom: 12px;
       position: relative;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
-    .producto-item .campo { margin-bottom: 10px; }
-    .producto-item .campo:last-child { margin-bottom: 0; }
+
+    .producto-item .campo { 
+      margin-bottom: 12px; 
+    }
+    .producto-item .campo:last-child { 
+      margin-bottom: 0; 
+    }
+    
+    .producto-item label {
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .producto-item input {
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    /* Botón de la "X" para eliminar */
     .btn-eliminar-prod {
-      background: #e74c3c;
-      color: white;
-      border: none;
-      border-radius: 5px;
-      padding: 5px 10px;
-      font-size: 12px;
-      cursor: pointer;
       position: absolute;
-      top: 10px;
-      right: 10px;
+      top: 8px;
+      right: 8px;
+      background: #ffe8e8;
+      color: #e74c3c;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
     }
+    .btn-eliminar-prod:hover {
+      background: #e74c3c;
+      color: #fff;
+    }
+
+    /* Botón de agregar otro producto */
     .btn-agregar-prod {
       background: #3498db;
+      color: #fff;
       margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s;
     }
-    .btn-agregar-prod:hover { background: #2980b9; }
+    .btn-agregar-prod:hover { 
+      background: #2980b9; 
+    }
+    
+    .back {
+      background: none;
+      border: none;
+      color: #1e3c72;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 16px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      width: auto;
+    }
+    .back:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -236,7 +297,7 @@
 
     <!-- REGISTRO -->
     <div id="registro" class="seccion">
-      <button class="back" onclick="irA('menuPrincipal')">← Volver al menú</button>
+      <button type="button" class="back" onclick="irA('menuPrincipal')">← Volver al menú</button>
       <h1>📝 Registrar Proveedor</h1>
       
       <button type="button" class="btn-lista" onclick="abrirModalLista()">
@@ -391,7 +452,6 @@
       if (div) {
         div.remove();
       }
-      // Si ya no hay productos, ocultamos la sección o forzamos a agregar uno nuevo
       if (listaProductos.children.length === 0) {
         agregarProducto();
       }
@@ -520,7 +580,6 @@
       try {
         const { db, collection, addDoc, query, where, getDocs } = window.firebaseDB;
         
-        // Guardar proveedor
         const q = query(collection(db, "proveedores"), where("numero", "==", numero));
         const querySnapshot = await getDocs(q);
 
@@ -532,7 +591,6 @@
           });
         }
 
-        // ARMAR MENSAJE DE WHATSAPP
         let emoji = "📖";
         if (tipo === "EXISTENCIAS") emoji = "📦";
         if (tipo === "DEVOLUCIONES") emoji = "🔄";
@@ -543,7 +601,6 @@
           `🏢 *Nombre:* ${encodeURIComponent(nombre)}%0A%0A` +
           `${emoji} *SOLICITUD:* ${tipo}%0A%0A`;
 
-        // Si es devolución, agregamos los productos al mensaje
         if (tipo === "DEVOLUCIONES") {
           mensaje += `*DETALLES DE LA DEVOLUCIÓN:*%0A`;
           detallesProductos.forEach((prod, i) => {
@@ -560,7 +617,6 @@
         alerta.className = "alerta ok";
         alerta.textContent = `✅ Enviado a WhatsApp (${tipo}).`;
         
-        // Limpiar formulario
         inputNum.value = "";
         inputNom.value = "";
         inputTipo.value = "CATÁLOGOS";
@@ -637,7 +693,8 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").then((reg) => {
+        // Registramos el nuevo sw-v2.js
+        navigator.serviceWorker.register("sw-v2.js").then((reg) => {
           reg.onupdatefound = () => {
             const installingWorker = reg.installing;
             installingWorker.onstatechange = () => {
