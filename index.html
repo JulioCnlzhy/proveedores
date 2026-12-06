@@ -12,21 +12,27 @@
     body {
       min-height: 100vh;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       background: linear-gradient(135deg, #1e3c72, #2a5298);
       padding: 20px;
     }
     .contenedor {
       background: #fff;
-      padding: 40px 30px;
+      padding: 30px 24px;
       border-radius: 16px;
       box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
       width: 100%;
       max-width: 420px;
+      margin-top: 20px;
     }
     h1 { text-align: center; color: #1e3c72; font-size: 24px; margin-bottom: 8px; }
     .subtitulo { text-align: center; color: #777; font-size: 13px; margin-bottom: 25px; }
+    
+    /* Secciones */
+    .seccion { display: none; }
+    .seccion.activa { display: block; }
+
     .campo { margin-bottom: 18px; position: relative; }
     label { display: block; font-size: 14px; font-weight: 600; color: #333; margin-bottom: 6px; }
     input {
@@ -88,6 +94,11 @@
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     button svg { width: 22px; height: 22px; }
     
+    .btn-primario { background: #1e3c72; }
+    .btn-primario:hover { background: #2a5298; }
+    .btn-gris { background: #95a5a6; }
+    .btn-gris:hover { background: #7f8c8d; }
+    
     .nota { margin-top: 18px; font-size: 12px; color: #999; text-align: center; line-height: 1.5; }
     
     #btnInstalar {
@@ -108,50 +119,109 @@
     }
     .alerta.ok { background: #e8f8ec; color: #1e7e34; display: block; }
     .alerta.error { display: block; }
+
+    /* Lista de proveedores */
+    .tarjeta-proveedor {
+      background: #f7f9fc;
+      border-left: 5px solid #1e3c72;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .tarjeta-proveedor h3 { color: #1e3c72; font-size: 16px; margin-bottom: 4px; }
+    .tarjeta-proveedor p { font-size: 14px; color: #555; }
+    
+    .back {
+      background: none;
+      border: none;
+      color: #1e3c72;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 16px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      width: auto;
+    }
+    .back:hover { text-decoration: underline; }
+    
+    .vacio { text-align: center; color: #999; padding: 30px 10px; font-size: 14px; }
   </style>
 </head>
 <body>
 
   <div class="contenedor">
-    <h1>📦 Proveedores</h1>
-    <p class="subtitulo">Registra o busca un proveedor para pedir catálogos</p>
+    
+    <!-- ================= MENÚ PRINCIPAL ================= -->
+    <div id="menuPrincipal" class="seccion activa">
+      <h1>📦 Proveedores</h1>
+      <p class="subtitulo">Registra o busca un proveedor</p>
 
-    <div id="alerta" class="alerta"></div>
-
-    <form id="formProveedor">
-      <div class="campo">
-        <label for="numProveedor">Número de proveedor</label>
-        <input type="text" id="numProveedor" placeholder="Ej: 12345" autocomplete="off" required>
-        <div id="sugerenciasNum" class="sugerencias"></div>
-      </div>
-
-      <div class="campo">
-        <label for="nombreProveedor">Nombre del proveedor</label>
-        <input type="text" id="nombreProveedor" placeholder="Ej: Distribuidora ABC" autocomplete="off" required>
-        <div id="sugerenciasNom" class="sugerencias"></div>
-      </div>
-
-      <button type="submit" id="btnEnviar">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-        </svg>
-        Enviar por WhatsApp
+      <button class="btn-primario" onclick="irA('registro')">
+        ➕ Registrar / Enviar Proveedor
       </button>
-
+      <button class="btn-primario" onclick="irA('listaProveedores')">
+        📁 Proveedores ya guardados
+      </button>
       <button type="button" id="btnInstalar">
         ⬇️ Instalar en el teléfono
       </button>
-    </form>
+    </div>
 
-    <p class="nota">Al enviar se abrirá WhatsApp con el mensaje listo para enviar.</p>
+    <!-- ================= REGISTRO ================= -->
+    <div id="registro" class="seccion">
+      <button class="back" onclick="irA('menuPrincipal')">← Volver al menú</button>
+      <h1>📝 Registrar Proveedor</h1>
+      <p class="subtitulo">Ingresa los datos para pedir catálogos</p>
+
+      <div id="alerta" class="alerta"></div>
+
+      <form id="formProveedor">
+        <div class="campo">
+          <label for="numProveedor">Número de proveedor</label>
+          <input type="text" id="numProveedor" placeholder="Ej: 12345" autocomplete="off" required>
+          <div id="sugerenciasNum" class="sugerencias"></div>
+        </div>
+
+        <div class="campo">
+          <label for="nombreProveedor">Nombre del proveedor</label>
+          <input type="text" id="nombreProveedor" placeholder="Ej: Distribuidora ABC" autocomplete="off" required>
+          <div id="sugerenciasNom" class="sugerencias"></div>
+        </div>
+
+        <button type="submit" id="btnEnviar">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+          </svg>
+          Enviar por WhatsApp
+        </button>
+      </form>
+      <p class="nota">Al enviar se abrirá WhatsApp con el mensaje listo para enviar.</p>
+    </div>
+
+    <!-- ================= LISTA DE PROVEEDORES ================= -->
+    <div id="listaProveedores" class="seccion">
+      <button class="back" onclick="irA('menuPrincipal')">← Volver al menú</button>
+      <h1>📁 Proveedores Guardados</h1>
+      <p class="subtitulo">Estos proveedores ya están en la base de datos</p>
+      
+      <div class="campo">
+        <input type="text" id="buscarProveedor" placeholder="🔍 Buscar por número o nombre..." oninput="renderListaProveedores()">
+      </div>
+
+      <div id="contenedorLista">
+        <!-- Aquí se cargan los proveedores -->
+      </div>
+    </div>
+
   </div>
 
   <!-- 1. FIREBASE SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getFirestore, collection, getDocs, addDoc, doc, getDoc, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, addDoc, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-    // ⚠️ NUEVA CONFIGURACIÓN DE FIREBASE (Proveedores)
     const firebaseConfig = {
       apiKey: "AIzaSyB1rq0wmhexQ3JHzfDGqt30C-kdhBG0uYA",
       authDomain: "proveedores-91703.firebaseapp.com",
@@ -166,24 +236,35 @@
     const db = getFirestore(app);
 
     window.firebaseDB = {
-      db, collection, getDocs, addDoc, doc, getDoc, query, where, onSnapshot
+      db, collection, getDocs, addDoc, query, where, onSnapshot
     };
   </script>
 
   <!-- 2. LÓGICA DE LA APP -->
   <script>
-    // ⚠️ TU NÚMERO DE WHATSAPP
     const MI_WHATSAPP = "529987313575"; 
 
-    let proveedores = []; // Caché local de Firebase
+    let proveedores = []; 
     let seleccionadoNum = null;
     let seleccionadoNom = null;
 
+    // Variables del DOM
     const inputNum = document.getElementById("numProveedor");
     const inputNom = document.getElementById("nombreProveedor");
     const sugNum = document.getElementById("sugerenciasNum");
     const sugNom = document.getElementById("sugerenciasNom");
     const alerta = document.getElementById("alerta");
+
+    // NAVEGACIÓN
+    function irA(id) {
+      document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa"));
+      document.getElementById(id).classList.add("activa");
+      window.scrollTo(0, 0);
+
+      if (id === "listaProveedores") {
+        renderListaProveedores();
+      }
+    }
 
     // 1. ESCUCHAR DATOS DE FIREBASE EN TIEMPO REAL
     function suscribirDatos() {
@@ -193,6 +274,10 @@
           id: doc.id,
           ...doc.data()
         }));
+        // Si estamos en la lista, la actualizamos
+        if (document.getElementById("listaProveedores").classList.contains("activa")) {
+          renderListaProveedores();
+        }
       }, (error) => {
         console.error("Error al leer Firestore:", error);
       });
@@ -233,7 +318,6 @@
       seleccionadoNom = null;
     });
 
-    // Cerrar sugerencias al hacer clic fuera
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".campo")) {
         sugNum.classList.remove("activo");
@@ -252,7 +336,6 @@
       sugNum.classList.remove("activo");
       sugNom.classList.remove("activo");
 
-      // Guardamos que ya existe para no volver a crearlo
       seleccionadoNum = p.numero;
       seleccionadoNom = p.nombre;
 
@@ -280,12 +363,11 @@
       try {
         const { db, collection, addDoc, query, where, getDocs } = window.firebaseDB;
 
-        // Verificar si ya existe en Firebase (por si acaso no lo seleccionó del autocompletado)
+        // Verificar si ya existe
         const q = query(collection(db, "proveedores"), where("numero", "==", numero));
         const querySnapshot = await getDocs(q);
 
         if (querySnapshot.empty) {
-          // No existe, lo guardamos en la nube
           await addDoc(collection(db, "proveedores"), {
             numero: numero,
             nombre: nombre,
@@ -296,20 +378,18 @@
           console.log("Proveedor ya existente en Firebase");
         }
 
-        // Construir el mensaje de WhatsApp
+        // Mensaje de WhatsApp
         const mensaje =
           `*Registro de Proveedor*%0A%0A` +
           `📌 *Número de proveedor:* ${encodeURIComponent(numero)}%0A` +
           `🏢 *Nombre:* ${encodeURIComponent(nombre)}%0A%0A` +
           `📖 *SACAR CATÁLOGOS*`;
 
-        // Abrir WhatsApp automáticamente
         window.open(`https://wa.me/${MI_WHATSAPP}?text=${mensaje}`, "_blank");
 
         alerta.className = "alerta ok";
-        alerta.textContent = "✅ Enviado a WhatsApp correctamente.";
+        alerta.textContent = "✅ Enviado a WhatsApp correctamente. Proveedor guardado en la nube.";
         
-        // Limpiar formulario
         inputNum.value = "";
         inputNom.value = "";
         seleccionadoNum = null;
@@ -330,7 +410,36 @@
       }
     });
 
-    // 5. PWA (BOTÓN INSTALAR)
+    // 5. RENDERIZAR LISTA DE PROVEEDORES
+    function renderListaProveedores() {
+      const contenedor = document.getElementById("contenedorLista");
+      const busqueda = document.getElementById("buscarProveedor").value.toLowerCase().trim();
+
+      let filtrados = proveedores;
+      if (busqueda.length > 0) {
+        filtrados = proveedores.filter(p => 
+          p.numero.toLowerCase().includes(busqueda) || 
+          p.nombre.toLowerCase().includes(busqueda)
+        );
+      }
+
+      // Ordenar alfabéticamente por nombre
+      filtrados.sort((a, b) => a.nombre.localeCompare(b.nombre));
+
+      if (filtrados.length === 0) {
+        contenedor.innerHTML = '<div class="vacio">No se encontraron proveedores.</div>';
+        return;
+      }
+
+      contenedor.innerHTML = filtrados.map(p => `
+        <div class="tarjeta-proveedor">
+          <h3>${p.nombre}</h3>
+          <p>📌 Número: <strong>${p.numero}</strong></p>
+        </div>
+      `).join("");
+    }
+
+    // 6. PWA (BOTÓN INSTALAR)
     let deferredPrompt = null;
     const btnInstalar = document.getElementById("btnInstalar");
 
