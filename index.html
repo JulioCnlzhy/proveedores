@@ -47,7 +47,6 @@
     }
     input:focus, select:focus { border-color: #2a5298; box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.15); }
     
-    /* Autocompletado */
     .sugerencias {
       position: absolute;
       top: 100%;
@@ -98,7 +97,6 @@
     .btn-primario { background: #1e3c72; }
     .btn-primario:hover { background: #2a5298; }
     
-    /* Botón para ir a la lista */
     .btn-lista {
       background: #fff;
       color: #1e3c72;
@@ -163,7 +161,6 @@
 
   <div class="contenedor">
     
-    <!-- ================= MENÚ PRINCIPAL ================= -->
     <div id="menuPrincipal" class="seccion activa">
       <h1>📦 Proveedores</h1>
       <p class="subtitulo">Registra o busca un proveedor</p>
@@ -179,19 +176,18 @@
       </button>
     </div>
 
-    <!-- ================= REGISTRO ================= -->
     <div id="registro" class="seccion">
-      <button class="back" onclick="irA('menuPrincipal')">← Volver al menú</button>
+      <button type="button" class="back" onclick="irA('menuPrincipal')">← Volver al menú</button>
       <h1>📝 Registrar Proveedor</h1>
       
-      <!-- BOTÓN NUEVO -->
-      <button type="button" class="btn-lista" onclick="irA('listaProveedores')">
+      <!-- BOTÓN CLAVE -->
+      <button type="button" class="btn-lista" onclick="abrirListaDesdeRegistro()">
         🔍 Ya te registraste antes? Busca tu proveedor aquí
       </button>
 
       <div id="alerta" class="alerta"></div>
 
-      <form id="formProveedor">
+      <form id="formProveedor" onsubmit="enviarFormulario(event)">
         <div class="campo">
           <label for="numProveedor">Número de proveedor</label>
           <input type="text" id="numProveedor" placeholder="Ej: 12345" autocomplete="off" required>
@@ -204,7 +200,6 @@
           <div id="sugerenciasNom" class="sugerencias"></div>
         </div>
 
-        <!-- OPCIONES DE SOLICITUD -->
         <div class="campo">
           <label for="tipoSolicitud">¿Qué necesitas?</label>
           <select id="tipoSolicitud" required>
@@ -224,9 +219,8 @@
       <p class="nota">Al enviar se abrirá WhatsApp con el mensaje listo para enviar.</p>
     </div>
 
-    <!-- ================= LISTA DE PROVEEDORES ================= -->
     <div id="listaProveedores" class="seccion">
-      <button class="back" onclick="irA('menuPrincipal')">← Volver al menú</button>
+      <button type="button" class="back" onclick="volverAlMenuPrincipal()">← Volver al menú</button>
       <h1>📁 Proveedores Guardados</h1>
       <p class="subtitulo">Toca uno para seleccionarlo</p>
       
@@ -235,13 +229,11 @@
       </div>
 
       <div id="contenedorLista">
-        <!-- Aquí se cargan los proveedores -->
       </div>
     </div>
 
   </div>
 
-  <!-- 1. FIREBASE SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getFirestore, collection, getDocs, addDoc, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
@@ -264,14 +256,12 @@
     };
   </script>
 
-  <!-- 2. LÓGICA DE LA APP -->
   <script>
     const MI_WHATSAPP = "529987313575"; 
-
     let proveedores = []; 
-    let seleccionadoNum = null;
-    let seleccionadoNom = null;
+    let regresarA = 'menuPrincipal'; // Controla a dónde volver
 
+    // Variables del DOM
     const inputNum = document.getElementById("numProveedor");
     const inputNom = document.getElementById("nombreProveedor");
     const inputTipo = document.getElementById("tipoSolicitud");
@@ -284,13 +274,22 @@
       document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa"));
       document.getElementById(id).classList.add("activa");
       window.scrollTo(0, 0);
-
       if (id === "listaProveedores") {
         renderListaProveedores();
       }
     }
 
-    // 1. ESCUCHAR DATOS DE FIREBASE EN TIEMPO REAL
+    function abrirListaDesdeRegistro() {
+      regresarA = 'registro'; // Sabemos que venimos del registro
+      irA('listaProveedores');
+    }
+
+    function volverAlMenuPrincipal() {
+      regresarA = 'menuPrincipal';
+      irA('menuPrincipal');
+    }
+
+    // FIREBASE
     function suscribirDatos() {
       const { db, collection, onSnapshot } = window.firebaseDB;
       onSnapshot(collection(db, "proveedores"), (snapshot) => {
@@ -306,40 +305,30 @@
       });
     }
 
-    // 2. AUTOCOMPLETADO
+    // AUTOCOMPLETADO
     function mostrarSugerencias(input, contenedor, campo) {
       const valor = input.value.toLowerCase().trim();
       if (valor.length < 1) {
         contenedor.classList.remove("activo");
         return;
       }
-
       const filtrados = proveedores.filter(p => 
         p[campo].toLowerCase().includes(valor)
       );
-
       if (filtrados.length === 0) {
         contenedor.classList.remove("activo");
         return;
       }
-
       contenedor.innerHTML = filtrados.map(p => `
         <div class="sugerencia-item" onclick="seleccionarProveedor('${p.id}')">
           <strong>${p.numero}</strong> - ${p.nombre}
         </div>
       `).join("");
-      
       contenedor.classList.add("activo");
     }
 
-    inputNum.addEventListener("input", () => {
-      mostrarSugerencias(inputNum, sugNum, "numero");
-      seleccionadoNum = null;
-    });
-    inputNom.addEventListener("input", () => {
-      mostrarSugerencias(inputNom, sugNom, "nombre");
-      seleccionadoNom = null;
-    });
+    inputNum.addEventListener("input", () => mostrarSugerencias(inputNum, sugNum, "numero"));
+    inputNom.addEventListener("input", () => mostrarSugerencias(inputNom, sugNom, "nombre"));
 
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".campo")) {
@@ -348,34 +337,37 @@
       }
     });
 
-    // 3. SELECCIONAR PROVEEDOR
+    // SELECCIONAR PROVEEDOR
     function seleccionarProveedor(id) {
       const p = proveedores.find(x => x.id === id);
       if (!p) return;
 
+      // Llenamos los campos
       inputNum.value = p.numero;
       inputNom.value = p.nombre;
       
       sugNum.classList.remove("activo");
       sugNom.classList.remove("activo");
 
-      seleccionadoNum = p.numero;
-      seleccionadoNom = p.nombre;
-
-      // Regresamos a la pantalla de registro
-      irA('registro');
-
-      alerta.className = "alerta ok";
-      alerta.textContent = "✅ Proveedor seleccionado. Elige qué necesitas y presiona Enviar.";
+      // Si venimos de la lista del botón, regresamos al registro
+      if (regresarA === 'registro') {
+        irA('registro');
+        alerta.className = "alerta ok";
+        alerta.textContent = "✅ Proveedor seleccionado. Elige qué necesitas y presiona Enviar.";
+      } else {
+        // Si venimos del menú principal, regresamos al menú
+        irA('menuPrincipal');
+      }
     }
 
-    // 4. ENVIAR FORMULARIO
-    document.getElementById("formProveedor").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    // ENVIAR FORMULARIO (Ajustado para no recargar)
+    async function enviarFormulario(event) {
+      event.preventDefault(); // Evita que la página se recargue
+      
       const btn = document.getElementById("btnEnviar");
       const numero = inputNum.value.trim();
       const nombre = inputNom.value.trim();
-      const tipo = inputTipo.value; // "CATÁLOGOS", "EXISTENCIAS" o "DEVOLUCIONES"
+      const tipo = inputTipo.value;
 
       if (!numero || !nombre) {
         alerta.className = "alerta error";
@@ -389,8 +381,6 @@
 
       try {
         const { db, collection, addDoc, query, where, getDocs } = window.firebaseDB;
-
-        // Verificar si ya existe
         const q = query(collection(db, "proveedores"), where("numero", "==", numero));
         const querySnapshot = await getDocs(q);
 
@@ -400,12 +390,8 @@
             nombre: nombre,
             creado: new Date().toISOString()
           });
-          console.log("Nuevo proveedor guardado en Firebase");
-        } else {
-          console.log("Proveedor ya existente en Firebase");
         }
 
-        // MENSAJE DINÁMICO
         let emoji = "📖";
         if (tipo === "EXISTENCIAS") emoji = "📦";
         if (tipo === "DEVOLUCIONES") emoji = "🔄";
@@ -419,18 +405,16 @@
         window.open(`https://wa.me/${MI_WHATSAPP}?text=${mensaje}`, "_blank");
 
         alerta.className = "alerta ok";
-        alerta.textContent = `✅ Enviado a WhatsApp (${tipo}). Proveedor guardado en la nube.`;
+        alerta.textContent = `✅ Enviado a WhatsApp (${tipo}).`;
         
         inputNum.value = "";
         inputNom.value = "";
         inputTipo.value = "CATÁLOGOS";
-        seleccionadoNum = null;
-        seleccionadoNom = null;
 
       } catch (error) {
         console.error(error);
         alerta.className = "alerta error";
-        alerta.textContent = "❌ Error de conexión con la base de datos.";
+        alerta.textContent = "❌ Error de conexión.";
       } finally {
         btn.disabled = false;
         btn.innerHTML = `
@@ -440,9 +424,9 @@
           Enviar por WhatsApp
         `;
       }
-    });
+    }
 
-    // 5. RENDERIZAR LISTA DE PROVEEDORES
+    // RENDERIZAR LISTA
     function renderListaProveedores() {
       const contenedor = document.getElementById("contenedorLista");
       const busqueda = document.getElementById("buscarProveedor").value.toLowerCase().trim();
@@ -470,7 +454,7 @@
       `).join("");
     }
 
-    // 6. PWA (BOTÓN INSTALAR)
+    // PWA (BOTÓN INSTALAR)
     let deferredPrompt = null;
     const btnInstalar = document.getElementById("btnInstalar");
 
@@ -482,7 +466,7 @@
 
     btnInstalar.addEventListener("click", async () => {
       if (!deferredPrompt) {
-        alert("Si el botón no funciona, instala manualmente desde el menú del navegador → 'Agregar a pantalla de inicio'.");
+        alert("Instala manualmente desde el menú del navegador → 'Agregar a pantalla de inicio'.");
         return;
       }
       deferredPrompt.prompt();
@@ -499,12 +483,11 @@
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js")
-          .then(() => console.log("✅ Service Worker registrado"))
+          .then(() => console.log("✅ SW registrado"))
           .catch((err) => console.log("❌ Error SW:", err));
       });
     }
 
-    // INICIO
     setTimeout(() => {
       suscribirDatos();
     }, 500);
