@@ -1,4 +1,4 @@
-const CACHE_NAME = "proveedores-v2"; // Cambiado a v2 para forzar actualización
+const CACHE_NAME = "proveedores-v3"; // ⚠️ CAMBIAMOS A v3 PARA FORZAR EL BORRADO
 const ARCHIVOS_LOCALES = [
   "./",
   "./index.html",
@@ -10,11 +10,10 @@ const ARCHIVOS_LOCALES = [
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log("📦 Guardando en caché archivos locales...");
       return cache.addAll(ARCHIVOS_LOCALES);
     })
   );
-  self.skipWaiting();
+  self.skipWaiting(); // Fuerza la activación inmediata
 });
 
 self.addEventListener("activate", (e) => {
@@ -28,13 +27,11 @@ self.addEventListener("activate", (e) => {
       );
     })
   );
-  self.clients.claim();
+  self.clients.claim(); // Toma el control de la página al instante
 });
 
 self.addEventListener("fetch", (e) => {
   const url = e.request.url;
-
-  // 🚨 REGLA DE ORO: Ignorar Firebase para que vaya directo a la red
   if (
     url.includes("firestore.googleapis.com") || 
     url.includes("firebaseio.com") || 
@@ -42,13 +39,9 @@ self.addEventListener("fetch", (e) => {
   ) {
     return; 
   }
-
   e.respondWith(
     caches.match(e.request).then((res) => {
-      if (res) {
-        return res; 
-      }
-      return fetch(e.request);
+      return res || fetch(e.request);
     })
   );
 });
