@@ -2,13 +2,18 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Registro de Proveedores</title>
   <meta name="theme-color" content="#1e3c72">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
+  
+  <!-- PWA para iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     body {
       min-height: 100vh;
       display: flex;
@@ -16,6 +21,8 @@
       justify-content: center;
       background: linear-gradient(135deg, #1e3c72, #2a5298);
       padding: 20px;
+      /* Para que en iOS no haga zoom al tocar inputs */
+      -webkit-text-size-adjust: 100%;
     }
     .contenedor {
       background: #fff;
@@ -41,10 +48,12 @@
       padding: 12px 14px;
       border: 2px solid #ddd;
       border-radius: 10px;
-      font-size: 15px;
+      font-size: 16px; /* 16px evita el zoom automático en iOS */
       outline: none;
       transition: border-color 0.3s, box-shadow 0.3s;
       background: #fff;
+      -webkit-appearance: none; /* Quita estilos por defecto de iOS */
+      appearance: none;
     }
     input:focus, select:focus { border-color: #2a5298; box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.15); }
     
@@ -90,6 +99,8 @@
       justify-content: center;
       gap: 10px;
       transition: background 0.3s, transform 0.15s;
+      -webkit-appearance: none;
+      appearance: none;
     }
     button:hover { background: #1ebe5b; }
     button:active { transform: scale(0.98); }
@@ -156,6 +167,7 @@
       overflow-y: auto;
       flex-grow: 1;
       margin-bottom: 10px;
+      -webkit-overflow-scrolling: touch; /* Scroll suave en iOS */
     }
     .tarjeta-proveedor {
       background: #f7f9fc;
@@ -208,7 +220,7 @@
     .producto-item .campo:last-child { margin-bottom: 0; }
     
     .producto-item label { font-size: 13px; margin-bottom: 4px; }
-    .producto-item input { padding: 10px 12px; font-size: 14px; }
+    .producto-item input { padding: 10px 12px; font-size: 16px; }
 
     /* Botón de la "X" para eliminar (Ajustado) */
     .btn-eliminar-prod {
@@ -406,7 +418,7 @@
       if (inputTipo.value === "DEVOLUCIONES") {
         seccionProductos.style.display = "block";
         if (listaProductos.children.length === 0) {
-          agregarProducto(); // Agrega el primer campo automáticamente
+          agregarProducto();
         }
       } else {
         seccionProductos.style.display = "none";
@@ -518,7 +530,7 @@
       alerta.textContent = "✅ Proveedor seleccionado. Elige qué necesitas y presiona Enviar.";
     }
 
-    // ENVIAR FORMULARIO
+    // ENVIAR FORMULARIO (Optimizado para iOS y Android)
     document.getElementById("formProveedor").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("btnEnviar");
@@ -567,8 +579,34 @@
         }
       }
 
+      // 🔥 TRUCO PARA iOS: Abrir WhatsApp SINCRÓNICAMENTE antes de procesar Firebase
+      let emoji = "📖";
+      if (tipo === "EXISTENCIAS") emoji = "📦";
+      if (tipo === "DEVOLUCIONES") emoji = "🔄";
+
+      let mensaje = 
+        `*Solicitud de Proveedor*%0A%0A` +
+        `📌 *Número de proveedor:* ${encodeURIComponent(numero)}%0A` +
+        `🏢 *Nombre:* ${encodeURIComponent(nombre)}%0A%0A` +
+        `${emoji} *SOLICITUD:* ${tipo}%0A%0A`;
+
+      if (tipo === "DEVOLUCIONES") {
+        mensaje += `*DETALLES DE LA DEVOLUCIÓN:*%0A`;
+        detallesProductos.forEach((prod, i) => {
+          mensaje += `-------------------%0A`;
+          mensaje += `*Producto ${i+1}:* ${encodeURIComponent(prod.nombre)}%0A`;
+          mensaje += `*SKU:* ${encodeURIComponent(prod.sku)}%0A`;
+          mensaje += `*Caducidad:* ${encodeURIComponent(prod.fecha)}%0A`;
+          mensaje += `*Cantidad:* ${encodeURIComponent(prod.cantidad)}%0A`;
+        });
+      }
+
+      // Abrimos WhatsApp AQUÍ (justo en el clic del usuario, iOS lo permite)
+      window.open(`https://wa.me/${MI_WHATSAPP}?text=${mensaje}`, "_blank");
+
+      // Después de abrir WhatsApp, guardamos en Firebase en segundo plano
       btn.disabled = true;
-      btn.textContent = "Procesando... ⏳";
+      btn.textContent = "Enviando... ⏳";
       alerta.className = "alerta";
 
       try {
@@ -585,29 +623,6 @@
           });
         }
 
-        let emoji = "📖";
-        if (tipo === "EXISTENCIAS") emoji = "📦";
-        if (tipo === "DEVOLUCIONES") emoji = "🔄";
-
-        let mensaje = 
-          `*Solicitud de Proveedor*%0A%0A` +
-          `📌 *Número de proveedor:* ${encodeURIComponent(numero)}%0A` +
-          `🏢 *Nombre:* ${encodeURIComponent(nombre)}%0A%0A` +
-          `${emoji} *SOLICITUD:* ${tipo}%0A%0A`;
-
-        if (tipo === "DEVOLUCIONES") {
-          mensaje += `*DETALLES DE LA DEVOLUCIÓN:*%0A`;
-          detallesProductos.forEach((prod, i) => {
-            mensaje += `-------------------%0A`;
-            mensaje += `*Producto ${i+1}:* ${encodeURIComponent(prod.nombre)}%0A`;
-            mensaje += `*SKU:* ${encodeURIComponent(prod.sku)}%0A`;
-            mensaje += `*Caducidad:* ${encodeURIComponent(prod.fecha)}%0A`;
-            mensaje += `*Cantidad:* ${encodeURIComponent(prod.cantidad)}%0A`;
-          });
-        }
-
-        window.open(`https://wa.me/${MI_WHATSAPP}?text=${mensaje}`, "_blank");
-
         alerta.className = "alerta ok";
         alerta.textContent = `✅ Enviado a WhatsApp (${tipo}).`;
         
@@ -621,7 +636,7 @@
       } catch (error) {
         console.error(error);
         alerta.className = "alerta error";
-        alerta.textContent = "❌ Error de conexión.";
+        alerta.textContent = "❌ Error al guardar en la nube, pero WhatsApp se abrió.";
       } finally {
         btn.disabled = false;
         btn.innerHTML = `
@@ -687,7 +702,6 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        // Registramos el nuevo sw-v2.js
         navigator.serviceWorker.register("sw-v2.js").then((reg) => {
           reg.onupdatefound = () => {
             const installingWorker = reg.installing;
